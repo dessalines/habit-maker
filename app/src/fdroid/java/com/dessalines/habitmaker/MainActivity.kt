@@ -21,7 +21,6 @@ import com.dessalines.habitmaker.db.EncouragementRepository
 import com.dessalines.habitmaker.db.HabitCheckRepository
 import com.dessalines.habitmaker.db.HabitReminderRepository
 import com.dessalines.habitmaker.db.HabitRepository
-import com.dessalines.habitmaker.db.utils.isCompletedLastCycle
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.toEpochMillis
 import com.dessalines.habitmaker.db.viewmodels.AppSettingsViewModel
@@ -126,19 +125,16 @@ class MainActivity : AppCompatActivity() {
             // Unfortunately this requires looping over every habit.
             habitViewModel.getAllSync.forEach { habit ->
                 // Use virtual completed to check streaks, otherwise all streaks today will appear broken
-                val isCompletedLastCycle = isCompletedLastCycle(habit)
                 val isCompleted = isCompletedToday(habit.lastCompletedTime)
 
-                if (!isCompletedLastCycle) {
-                    val checks = habitCheckViewModel.listForHabitSync(habit.id)
-                    val completedCount = settings.completedCount
-                    updateStatsForHabit(
-                        habit = habit,
-                        habitViewModel = habitViewModel,
-                        checks = checks,
-                        completedCount = completedCount,
-                    )
-                }
+                val checks = habitCheckViewModel.listForHabitSync(habit.id)
+                val completedCount = settings.completedCount
+                updateStatsForHabit(
+                    habit = habit,
+                    habitViewModel = habitViewModel,
+                    checks = checks,
+                    completedCount = completedCount,
+                )
                 // Reschedule the reminders, to skip today, or if its already virtual completed
                 val reminders = reminderViewModel.listForHabitSync(habit.id)
 
@@ -147,7 +143,7 @@ class MainActivity : AppCompatActivity() {
                     reminders,
                     habit.name,
                     habit.id,
-                    isCompleted || isCompletedLastCycle,
+                    isCompleted,
                 )
             }
         }
