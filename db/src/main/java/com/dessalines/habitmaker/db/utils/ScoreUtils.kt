@@ -2,10 +2,8 @@ package com.dessalines.habitmaker.db.utils
 
 import com.dessalines.habitmaker.db.AppSettings
 import com.dessalines.habitmaker.db.Habit
-import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
 
 data class Streak(
     val begin: LocalDate,
@@ -118,60 +116,13 @@ fun calculateScore(
     return score
 }
 
-/**
- * Determines whether a habit is completed or not. Virtual means that entries
- * may be fake, from the streak calculations, to account for non-daily habits.
- *
- * A weekly habit might be satisfied for this week, so although it wasn't checked today,
- * it might complete for the week.
- *
- * Used for filtering out virtually completed habits.
- */
-fun isCompletedLastCycle(habit: Habit): Boolean {
+fun isCompletedCurrentCycle(habit: Habit): Boolean {
     val frequency = HabitFrequency.entries[habit.frequency]
-    val now = LocalDate.now()
-
-    val gracePeriod = frequency.graceDays(habit.timesPerFrequency)
-    val lastCycleCheck = now.minusDays(gracePeriod.toLong())
-
-    // Use the last completed time
-    val lastCompleted = habit.lastCompletedTime.epochMillisToLocalDate()
-    return lastCompleted >= lastCycleCheck
-}
-
-fun isCompletedCurrentCycle(
-    habit: Habit,
-    firstDayOfWeek: DayOfWeek,
-): Boolean {
-    val frequency = HabitFrequency.entries[habit.frequency]
-    val now = LocalDate.now()
-
-    val check =
-        when (frequency) {
-            HabitFrequency.Daily -> {
-                now
-            }
-
-            HabitFrequency.Weekly -> {
-                now.with(
-                    TemporalAdjusters.previousOrSame(
-                        firstDayOfWeek,
-                    ),
-                )
-            }
-
-            HabitFrequency.Monthly -> {
-                now.withDayOfMonth(1)
-            }
-
-            HabitFrequency.Yearly -> {
-                now.withDayOfYear(1)
-            }
-        }
+    val graceDay = LocalDate.now().minusDays(frequency.graceDays(habit.timesPerFrequency).toLong())
 
     // Use the last virtual completed time
     val lastDate = habit.lastCompletedTime.epochMillisToLocalDate()
-    return lastDate >= check
+    return lastDate >= graceDay
 }
 
 /**
@@ -192,9 +143,9 @@ fun filterAndSortHabits(
 ): List<Habit> {
     val tmp = habits.toMutableList()
 
-    // Hide completed
+    // Hide completed today
     if ((settings?.hideCompleted ?: 0).toBool()) {
-        tmp.removeAll { isCompletedCurrentCycle(it, settings?.firstDayOfWeek ?: DayOfWeek.SUNDAY) }
+        tmp.removeAll { isCompletedToday(it.lastCompletedTime) }
     }
 
     // Hide archived
@@ -223,7 +174,7 @@ fun filterAndSortHabits(
 
         HabitSort.Status -> {
             tmp.sortWith(
-                compareBy({ isCompletedCurrentCycle(it, settings?.firstDayOfWeek ?: DayOfWeek.SUNDAY) }, { it.points }),
+                compareBy({ isCompletedCurrentCycle(it) }, { it.points }),
             )
         }
 
