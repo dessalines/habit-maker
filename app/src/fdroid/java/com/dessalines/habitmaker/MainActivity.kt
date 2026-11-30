@@ -7,7 +7,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,8 +46,6 @@ import com.dessalines.habitmaker.ui.components.Main
 import com.dessalines.habitmaker.ui.components.habit.habitanddetails.checkHabitForDay
 import com.dessalines.habitmaker.ui.components.habit.habitanddetails.updateStatsForHabit
 import com.dessalines.habitmaker.ui.theme.HabitMakerTheme
-import com.dessalines.habitmaker.utils.getVersionCode
-import java.time.DayOfWeek
 import java.time.LocalDate
 
 class HabitMakerApplication : Application() {
@@ -60,7 +57,6 @@ class HabitMakerApplication : Application() {
     val habitReminderRepository by lazy { HabitReminderRepository(database.habitReminderDao()) }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 class MainActivity : AppCompatActivity() {
     private val appSettingsViewModel: AppSettingsViewModel by viewModels {
         AppSettingsViewModelFactory((application as HabitMakerApplication).appSettingsRepository)
@@ -141,7 +137,6 @@ class MainActivity : AppCompatActivity() {
                         habitViewModel = habitViewModel,
                         checks = checks,
                         completedCount = completedCount,
-                        firstDayOfWeek = settings.firstDayOfWeek,
                     )
                 }
                 // Reschedule the reminders, to skip today, or if its already virtual completed
@@ -174,7 +169,6 @@ fun BroadcastReceivers(
     SystemBroadcastReceiver(CHECK_HABIT_INTENT_ACTION) { intent ->
         if (intent?.action == CHECK_HABIT_INTENT_ACTION) {
             val habitId = intent.getIntExtra(CHECK_HABIT_INTENT_HABIT_ID, 0)
-            val firstDayOfWeek = settings?.firstDayOfWeek ?: DayOfWeek.SUNDAY
 
             // Check the habit
             habitViewModel.getByIdSync(habitId)?.let { habit ->
@@ -191,7 +185,6 @@ fun BroadcastReceivers(
                         habitViewModel = habitViewModel,
                         checks = checks,
                         completedCount = completedCount,
-                        firstDayOfWeek = firstDayOfWeek,
                     )
                 }
 
