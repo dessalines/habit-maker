@@ -30,7 +30,7 @@ fun todayStreak(
     timesPerFrequency: Int,
     lastStreak: Streak?,
 ): Long {
-    val graceDay = LocalDate.now().minusDays(frequency.graceDays(timesPerFrequency).toLong())
+    val graceDay = LocalDate.now().minusDays(frequency.intervalDays(timesPerFrequency).toLong())
     val todayStreak =
         lastStreak?.let {
             if (it.end >= graceDay) {
@@ -59,8 +59,7 @@ fun calculateStreaks(
     var begin = sortedDates[0]
     var end = sortedDates[0]
 
-    val daysToSubtract = frequency.graceDays(timesPerFrequency)
-    println("$TAG $daysToSubtract")
+    val daysToSubtract = frequency.intervalDays(timesPerFrequency)
 
     val streaks = mutableListOf<Streak>()
     for (i in 1 until sortedDates.size) {
@@ -75,8 +74,8 @@ fun calculateStreaks(
     }
     streaks.add(Streak(begin, end))
     streaks.reverse()
-    val streaksDebug = streaks.joinToString { "${it.begin} - ${it.end}" }
-    println("$TAG $streaksDebug")
+//    val streaksDebug = streaks.joinToString { "${it.begin} - ${it.end}" }
+//    println("$TAG $streaksDebug")
 
     return streaks
 }
@@ -116,9 +115,35 @@ fun calculateScore(
     return score
 }
 
+/**
+ * Calculates the urgency for a habit.
+ * This is 100 * missed days / repeat interval days
+ */
+fun calculateUrgency(
+    lastCompletedTime: Long,
+    frequency: HabitFrequency,
+    timesPerFrequency: Int,
+): Int {
+    val intervalDays = frequency.intervalDays(timesPerFrequency)
+    val missedDays =
+        if (lastCompletedTime == 0L) {
+            0
+        } else {
+            lastCompletedTime.epochMillisToLocalDate().until(LocalDate.now()).days
+        }
+    val urgency = 100.times(missedDays).div(intervalDays)
+
+//    println("$TAG lastCompleted: $lastCompletedTime")
+//    println("$TAG Missed days: $missedDays")
+//    println("$TAG interval days: $intervalDays")
+//    println("$TAG urgency: $urgency")
+
+    return urgency
+}
+
 fun isCompletedCurrentCycle(habit: Habit): Boolean {
     val frequency = HabitFrequency.entries[habit.frequency]
-    val graceDay = LocalDate.now().minusDays(frequency.graceDays(habit.timesPerFrequency).toLong())
+    val graceDay = LocalDate.now().minusDays(frequency.intervalDays(habit.timesPerFrequency).toLong())
 
     // Use the last virtual completed time
     val lastDate = habit.lastCompletedTime.epochMillisToLocalDate()
@@ -129,13 +154,6 @@ fun isCompletedCurrentCycle(habit: Habit): Boolean {
  * Determines whether a habit is completed today or not.
  */
 fun isCompletedToday(lastCompletedTime: Long) = lastCompletedTime == LocalDate.now().toEpochMillis()
-
-data class HabitGroupData(
-    val frequency: HabitFrequency,
-    val filteredList: List<Habit>,
-    val completed: Int,
-    val total: Int,
-)
 
 fun filterAndSortHabits(
     habits: List<Habit>,
@@ -172,6 +190,10 @@ fun filterAndSortHabits(
             tmp.sortWith(compareBy({ it.streak }, { it.points }))
         }
 
+        HabitSort.Urgency -> {
+            tmp.sortWith(compareBy({ it.urgency }, { it.points }))
+        }
+
         HabitSort.Status -> {
             tmp.sortWith(
                 compareBy({ isCompletedCurrentCycle(it) }, { it.points }),
@@ -189,41 +211,3 @@ fun filterAndSortHabits(
 
     return tmp
 }
-
-fun buildHabitsByFrequency(
-    habits: List<Habit>,
-    settings: AppSettings?,
-) = listOf(
-    calculateHabitGroupData(
-        frequency = HabitFrequency.Daily,
-        habits = habits.filter { HabitFrequency.entries[it.frequency] == HabitFrequency.Daily },
-        settings,
-    ),
-    calculateHabitGroupData(
-        frequency = HabitFrequency.Weekly,
-        habits = habits.filter { HabitFrequency.entries[it.frequency] == HabitFrequency.Weekly },
-        settings,
-    ),
-    calculateHabitGroupData(
-        frequency = HabitFrequency.Monthly,
-        habits = habits.filter { HabitFrequency.entries[it.frequency] == HabitFrequency.Monthly },
-        settings,
-    ),
-    calculateHabitGroupData(
-        frequency = HabitFrequency.Yearly,
-        habits = habits.filter { HabitFrequency.entries[it.frequency] == HabitFrequency.Yearly },
-        settings,
-    ),
-)
-
-fun calculateHabitGroupData(
-    frequency: HabitFrequency,
-    habits: List<Habit>,
-    settings: AppSettings?,
-) = HabitGroupData(
-    frequency = frequency,
-    completed = habits.count { isCompletedToday(it.lastCompletedTime) },
-    // Don't count archived in the total for progress
-    total = habits.filter { !it.archived.toBool() }.size,
-    filteredList = filterAndSortHabits(habits, settings),
-)

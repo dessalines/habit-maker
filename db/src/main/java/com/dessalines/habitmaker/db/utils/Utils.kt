@@ -3,7 +3,6 @@ package com.dessalines.habitmaker.db.utils
 import com.dessalines.habitmaker.db.HabitCheckDelete
 import com.dessalines.habitmaker.db.HabitCheckInsert
 import com.dessalines.habitmaker.db.HabitInsert
-import com.dessalines.habitmaker.db.HabitRepository
 import com.dessalines.habitmaker.db.HabitUpdateStats
 import kotlinx.serialization.Serializable
 
@@ -31,6 +30,7 @@ enum class HabitSort {
     Status,
     DateCreated,
     Name,
+    Urgency,
 }
 
 enum class HabitSortOrder {
@@ -46,7 +46,7 @@ fun HabitFrequency.toDays() =
         HabitFrequency.Yearly -> 365
     }
 
-fun HabitFrequency.graceDays(timesPerFrequency: Int) = Math.ceil(this.toDays().toDouble() / timesPerFrequency).toInt()
+fun HabitFrequency.intervalDays(timesPerFrequency: Int) = Math.ceil(this.toDays().toDouble() / timesPerFrequency).toInt()
 
 @Serializable
 data class BulkInsert(

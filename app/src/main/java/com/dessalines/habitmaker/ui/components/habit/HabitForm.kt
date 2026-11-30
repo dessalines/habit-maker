@@ -82,6 +82,7 @@ fun HabitForm(
                 archived = archived.toInt(),
                 points = habit?.points ?: 0,
                 score = habit?.score ?: 0,
+                urgency = habit?.urgency ?: 0,
                 streak = habit?.streak ?: 0,
                 completed = 0,
                 lastStreakTime = habit?.lastStreakTime ?: 0,

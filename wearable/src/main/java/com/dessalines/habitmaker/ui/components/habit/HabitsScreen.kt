@@ -52,8 +52,6 @@ import com.dessalines.habitmaker.db.Habit
 import com.dessalines.habitmaker.db.HabitCheckDelete
 import com.dessalines.habitmaker.db.HabitCheckInsert
 import com.dessalines.habitmaker.db.HabitInsertWearable
-import com.dessalines.habitmaker.db.utils.HabitGroupData
-import com.dessalines.habitmaker.db.utils.buildHabitsByFrequency
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.toBool
 import com.dessalines.habitmaker.db.utils.toEpochMillis
@@ -63,7 +61,6 @@ import com.dessalines.habitmaker.db.viewmodels.HabitViewModel
 import com.dessalines.habitmaker.db.viewmodels.checkHabitForDay
 import com.dessalines.habitmaker.db.viewmodels.updateStatsForHabit
 import com.dessalines.habitmaker.ui.components.common.ListHeaderHabits
-import com.dessalines.habitmaker.ui.components.common.toResId
 import com.dessalines.habitmaker.ui.theme.EXTRA_SMALL_PADDING
 import com.dessalines.habitmaker.ui.theme.MEDIUM_PADDING
 import com.dessalines.habitmaker.ui.theme.SMALL_PADDING
@@ -82,9 +79,6 @@ fun HabitsScreen(
 ) {
     val settings by appSettingsViewModel.appSettings.asLiveData().observeAsState()
     val habits by habitViewModel.getAll.asLiveData().observeAsState()
-
-    // Group them by frequency
-    val habitsByFrequency = buildHabitsByFrequency(habits.orEmpty(), settings)
 
     val completedCount = settings?.completedCount ?: 0
 
@@ -128,55 +122,53 @@ fun HabitsScreen(
                 }
             }
 
-            habitsByFrequency.forEach {
-                habitFrequencySection(
-                    data = it,
-                    settings = settings,
-                    transformationSpec = transformationSpec,
-                    onCheck = { habit ->
-                        val checkTime = LocalDate.now().toEpochMillis()
-                        val insertedId =
-                            checkHabitForDay(
-                                habitId = habit.id,
-                                checkTime = checkTime,
-                                habitCheckViewModel = habitCheckViewModel,
-                            )
-                        val checks = habitCheckViewModel.listForHabitSync(habit.id)
-                        val stats =
-                            updateStatsForHabit(
-                                habit,
-                                habitViewModel,
-                                checks,
-                                completedCount,
-                            )
+            habitsSection(
+                habits = habits,
+                settings = settings,
+                transformationSpec = transformationSpec,
+                onCheck = { habit ->
+                    val checkTime = LocalDate.now().toEpochMillis()
+                    val insertedId =
+                        checkHabitForDay(
+                            habitId = habit.id,
+                            checkTime = checkTime,
+                            habitCheckViewModel = habitCheckViewModel,
+                        )
+                    val checks = habitCheckViewModel.listForHabitSync(habit.id)
+                    val stats =
+                        updateStatsForHabit(
+                            habit,
+                            habitViewModel,
+                            checks,
+                            completedCount,
+                        )
 
-                        if (insertedId == -1L) {
-                            habitCheckViewModel.sendHabitCheckDeleteAndStatsUpdate(
-                                dataClient = dataClient,
-                                habitCheckDelete =
-                                    HabitCheckDelete(
-                                        habitId = habit.id,
-                                        checkTime = checkTime,
-                                    ),
-                                stats = stats,
-                            )
-                        } else {
-                            habitCheckViewModel.sendHabitCheckInsertAndStatsUpdate(
-                                dataClient = dataClient,
-                                insertedId = insertedId,
-                                habitCheck =
-                                    HabitCheckInsert(
-                                        habitId = habit.id,
-                                        checkTime = checkTime,
-                                    ),
-                                stats = stats,
-                            )
-                        }
+                    if (insertedId == -1L) {
+                        habitCheckViewModel.sendHabitCheckDeleteAndStatsUpdate(
+                            dataClient = dataClient,
+                            habitCheckDelete =
+                                HabitCheckDelete(
+                                    habitId = habit.id,
+                                    checkTime = checkTime,
+                                ),
+                            stats = stats,
+                        )
+                    } else {
+                        habitCheckViewModel.sendHabitCheckInsertAndStatsUpdate(
+                            dataClient = dataClient,
+                            insertedId = insertedId,
+                            habitCheck =
+                                HabitCheckInsert(
+                                    habitId = habit.id,
+                                    checkTime = checkTime,
+                                ),
+                            stats = stats,
+                        )
+                    }
 
-                        updateComplication(ctx)
-                    },
-                )
-            }
+                    updateComplication(ctx)
+                },
+            )
             item {
                 CreateHabitButton(
                     transformationSpec = transformationSpec,
@@ -195,22 +187,13 @@ fun HabitsScreen(
     }
 }
 
-fun TransformingLazyColumnScope.habitFrequencySection(
-    data: HabitGroupData,
+fun TransformingLazyColumnScope.habitsSection(
+    habits: List<Habit>?,
     settings: AppSettings?,
     transformationSpec: TransformationSpec,
     onCheck: (Habit) -> Unit,
 ) {
-    if (data.filteredList.isNotEmpty()) {
-        item {
-            ListHeaderHabits(
-                stringResource(data.frequency.toResId()),
-                transformationSpec,
-            )
-        }
-    }
-
-    data.filteredList.forEach { habit ->
+    habits?.forEach { habit ->
         item(key = habit.id) {
             HabitRow(
                 habit = habit,

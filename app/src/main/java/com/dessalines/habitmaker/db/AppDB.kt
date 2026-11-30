@@ -12,7 +12,7 @@ import com.dessalines.habitmaker.utils.TAG
 import java.util.concurrent.Executors
 
 @Database(
-    version = 8,
+    version = 9,
     entities = [
         AppSettings::class,
         Habit::class,
@@ -57,6 +57,7 @@ abstract class AppDB : RoomDatabase() {
                             MIGRATION_5_6,
                             MIGRATION_6_7,
                             MIGRATION_7_8,
+                            MIGRATION_8_9,
                         )
                         // Necessary because it can't insert data on creation
                         .addCallback(

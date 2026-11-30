@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -14,12 +13,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Score
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Score
 import androidx.compose.material.icons.outlined.SportsScore
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -181,6 +178,10 @@ fun HabitChipsFlowRow(
             frequency = habit.frequency,
             settings = settings,
         )
+        HabitUrgencyInfoChip(
+            urgency = habit.urgency,
+            settings = settings,
+        )
         HabitDaysCompletedInfoChip(
             completed = habit.completed,
             taskType = TasksDaysOrToday.Days,
@@ -316,6 +317,28 @@ fun habitStatusFromCount(count: Int) =
     }
 
 @Composable
+fun HabitUrgencyInfoChip(
+    urgency: Int,
+    settings: AppSettings?,
+) {
+    if (!(settings?.hideUrgencyOnHome ?: 0).toBool()) {
+        val text =
+            if (!(settings?.hideChipDescriptions ?: 0).toBool()) {
+                stringResource(
+                    R.string.x_percent_urgent,
+                    urgency.toString(),
+                )
+            } else {
+                "$urgency%"
+            }
+        HabitInfoChip(
+            text = text,
+            icon = Icons.Outlined.Bolt,
+        )
+    }
+}
+
+@Composable
 fun HabitPointsInfoChip(
     points: Int,
     settings: AppSettings?,
@@ -348,6 +371,7 @@ fun HabitFrequency.toResId() =
 fun HabitSort.toResId() =
     when (this) {
         HabitSort.Streak -> R.string.streak
+        HabitSort.Urgency -> R.string.Urgency
         HabitSort.Points -> R.string.points
         HabitSort.Score -> R.string.score
         HabitSort.Status -> R.string.status
