@@ -8,7 +8,11 @@ plugins {
 android {
     namespace = "com.dessalines.habitmaker"
     buildToolsVersion = "37.0.0"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.dessalines.habitmaker"
