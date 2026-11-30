@@ -70,7 +70,6 @@ import com.dessalines.habitmaker.ui.theme.SMALL_PADDING
 import com.dessalines.habitmaker.utils.updateComplication
 import com.dessalines.prettyFormat
 import com.google.android.gms.wearable.DataClient
-import java.time.DayOfWeek
 import java.time.LocalDate
 
 @Composable
@@ -88,7 +87,6 @@ fun HabitsScreen(
     val habitsByFrequency = buildHabitsByFrequency(habits.orEmpty(), settings)
 
     val completedCount = settings?.completedCount ?: 0
-    val firstDayOfWeek = settings?.firstDayOfWeek ?: DayOfWeek.SUNDAY
 
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -150,7 +148,6 @@ fun HabitsScreen(
                                 habitViewModel,
                                 checks,
                                 completedCount,
-                                firstDayOfWeek,
                             )
 
                         if (insertedId == -1L) {

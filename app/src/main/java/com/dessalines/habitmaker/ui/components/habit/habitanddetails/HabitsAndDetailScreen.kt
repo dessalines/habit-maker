@@ -4,9 +4,7 @@ import android.annotation.SuppressLint
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
@@ -67,9 +65,7 @@ import java.time.ZoneId
 
 @SuppressLint("UnusedContentLambdaTargetStateParameter")
 @OptIn(
-    ExperimentalFoundationApi::class,
     ExperimentalMaterial3AdaptiveApi::class,
-    ExperimentalSharedTransitionApi::class,
     ExperimentalMaterial3Api::class,
 )
 @Composable
@@ -158,7 +154,6 @@ fun HabitsAndDetailScreen(
                                             habitViewModel = habitViewModel,
                                             checks = checks,
                                             completedCount = completedCount,
-                                            firstDayOfWeek = firstDayOfWeek,
                                         )
 
                                     if (insertedId == -1L) {
@@ -288,7 +283,6 @@ fun HabitsAndDetailScreen(
                                                     habitViewModel = habitViewModel,
                                                     checks = checks,
                                                     completedCount = completedCount,
-                                                    firstDayOfWeek = firstDayOfWeek,
                                                 )
 
                                             if (insertedId == -1L) {
@@ -366,16 +360,15 @@ fun updateStatsForHabit(
     habitViewModel: HabitViewModel,
     checks: List<HabitCheck>,
     completedCount: Int,
-    firstDayOfWeek: DayOfWeek,
 ): HabitUpdateStats {
     val dateChecks = checks.map { it.checkTime.epochMillisToLocalDate() }
 
     val frequency = HabitFrequency.entries[habit.frequency]
 
     // Calculating a few totals
-    val streaks = calculateStreaks(frequency, habit.timesPerFrequency, dateChecks, firstDayOfWeek)
+    val streaks = calculateStreaks(frequency, habit.timesPerFrequency, dateChecks)
     val points = calculatePoints(frequency, streaks)
-    val score = calculateScore(frequency, habit.timesPerFrequency, dateChecks, completedCount)
+    val score = calculateScore(dateChecks, completedCount)
 
     // The last streak time can be in the future for non-daily habits,
     // and is used for filtering / hiding.
@@ -383,7 +376,7 @@ fun updateStatsForHabit(
 
     // The last completed time is used to see which habits have been checked today.
     val lastCompletedTime = checks.lastOrNull()?.checkTime ?: 0
-    val todayStreak = todayStreak(frequency, streaks.lastOrNull())
+    val todayStreak = todayStreak(frequency, habit.timesPerFrequency, streaks.lastOrNull())
 
     val statsUpdate =
         HabitUpdateStats(
