@@ -19,7 +19,6 @@ import com.dessalines.habitmaker.db.utils.todayStreak
 import com.google.android.gms.wearable.DataClient
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import java.time.DayOfWeek
 import kotlin.jvm.java
 
 class HabitViewModel(
@@ -62,16 +61,15 @@ fun updateStatsForHabit(
     habitViewModel: HabitViewModel,
     checks: List<HabitCheck>,
     completedCount: Int,
-    firstDayOfWeek: DayOfWeek,
 ): HabitUpdateStats {
     val dateChecks = checks.map { it.checkTime.epochMillisToLocalDate() }
 
     val frequency = HabitFrequency.entries[habit.frequency]
 
     // Calculating a few totals
-    val streaks = calculateStreaks(frequency, habit.timesPerFrequency, dateChecks, firstDayOfWeek)
+    val streaks = calculateStreaks(frequency, habit.timesPerFrequency, dateChecks)
     val points = calculatePoints(frequency, streaks)
-    val score = calculateScore(frequency, habit.timesPerFrequency, dateChecks, completedCount)
+    val score = calculateScore(dateChecks, completedCount)
 
     // The last streak time can be in the future for non-daily habits,
     // and is used for filtering / hiding.
@@ -79,7 +77,7 @@ fun updateStatsForHabit(
 
     // The last completed time is used to see which habits have been checked today.
     val lastCompletedTime = checks.lastOrNull()?.checkTime ?: 0
-    val todayStreak = todayStreak(frequency, streaks.lastOrNull())
+    val todayStreak = todayStreak(frequency, habit.timesPerFrequency, streaks.lastOrNull())
 
     val statsUpdate =
         HabitUpdateStats(

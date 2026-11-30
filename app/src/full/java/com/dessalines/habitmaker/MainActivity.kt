@@ -7,7 +7,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +25,6 @@ import com.dessalines.habitmaker.db.HabitCheckInsert
 import com.dessalines.habitmaker.db.HabitCheckRepository
 import com.dessalines.habitmaker.db.HabitReminderRepository
 import com.dessalines.habitmaker.db.HabitRepository
-import com.dessalines.habitmaker.db.utils.isCompletedLastCycle
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.toEpochMillis
 import com.dessalines.habitmaker.db.viewmodels.AppSettingsViewModel
@@ -51,9 +49,7 @@ import com.dessalines.habitmaker.ui.components.Main
 import com.dessalines.habitmaker.ui.components.habit.habitanddetails.checkHabitForDay
 import com.dessalines.habitmaker.ui.components.habit.habitanddetails.updateStatsForHabit
 import com.dessalines.habitmaker.ui.theme.HabitMakerTheme
-import com.dessalines.habitmaker.utils.getVersionCode
 import com.google.android.gms.wearable.Wearable
-import java.time.DayOfWeek
 import java.time.LocalDate
 
 class HabitMakerApplication : Application() {
@@ -65,7 +61,6 @@ class HabitMakerApplication : Application() {
     val habitReminderRepository by lazy { HabitReminderRepository(database.habitReminderDao()) }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 class MainActivity : AppCompatActivity() {
     private val appSettingsViewModel: AppSettingsViewModel by viewModels {
         AppSettingsViewModelFactory((application as HabitMakerApplication).appSettingsRepository)
@@ -142,20 +137,16 @@ class MainActivity : AppCompatActivity() {
             // Unfortunately this requires looping over every habit.
             habitViewModel.getAllSync.forEach { habit ->
                 // Use virtual completed to check streaks, otherwise all streaks today will appear broken
-                val isCompletedLastCycle = isCompletedLastCycle(habit)
                 val isCompleted = isCompletedToday(habit.lastCompletedTime)
 
-                if (!isCompletedLastCycle) {
-                    val checks = habitCheckViewModel.listForHabitSync(habit.id)
-                    val completedCount = settings.completedCount
-                    updateStatsForHabit(
-                        habit = habit,
-                        habitViewModel = habitViewModel,
-                        checks = checks,
-                        completedCount = completedCount,
-                        firstDayOfWeek = settings.firstDayOfWeek,
-                    )
-                }
+                val checks = habitCheckViewModel.listForHabitSync(habit.id)
+                val completedCount = settings.completedCount
+                updateStatsForHabit(
+                    habit = habit,
+                    habitViewModel = habitViewModel,
+                    checks = checks,
+                    completedCount = completedCount,
+                )
                 // Reschedule the reminders, to skip today, or if its already virtual completed
                 val reminders = reminderViewModel.listForHabitSync(habit.id)
 
@@ -164,7 +155,7 @@ class MainActivity : AppCompatActivity() {
                     reminders,
                     habit.name,
                     habit.id,
-                    isCompleted || isCompletedLastCycle,
+                    isCompleted,
                 )
             }
         }
@@ -186,7 +177,6 @@ fun BroadcastReceivers(
     SystemBroadcastReceiver(CHECK_HABIT_INTENT_ACTION) { intent ->
         if (intent?.action == CHECK_HABIT_INTENT_ACTION) {
             val habitId = intent.getIntExtra(CHECK_HABIT_INTENT_HABIT_ID, 0)
-            val firstDayOfWeek = settings?.firstDayOfWeek ?: DayOfWeek.SUNDAY
 
             // Check the habit
             habitViewModel.getByIdSync(habitId)?.let { habit ->
@@ -204,7 +194,6 @@ fun BroadcastReceivers(
                             habitViewModel = habitViewModel,
                             checks = checks,
                             completedCount = completedCount,
-                            firstDayOfWeek = firstDayOfWeek,
                         )
                     if (insertedId == -1L) {
                         habitCheckViewModel.sendHabitCheckDeleteAndStatsUpdate(
