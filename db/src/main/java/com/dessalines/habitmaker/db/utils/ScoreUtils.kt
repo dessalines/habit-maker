@@ -77,7 +77,7 @@ fun calculateStreaks(
     }
     streaks.add(Streak(begin, end))
     streaks.reverse()
-    val streaksDebug =streaks.joinToString { "${it.begin} - ${it.end}" }
+    val streaksDebug = streaks.joinToString { "${it.begin} - ${it.end}" }
     println("$TAG $streaksDebug")
 
     return streaks
@@ -131,7 +131,7 @@ fun isCompletedLastCycle(habit: Habit): Boolean {
     val frequency = HabitFrequency.entries[habit.frequency]
     val now = LocalDate.now()
 
-   val gracePeriod = frequency.graceDays(habit.timesPerFrequency)
+    val gracePeriod = frequency.graceDays(habit.timesPerFrequency)
     val lastCycleCheck = now.minusDays(gracePeriod.toLong())
 
     // Use the last completed time
