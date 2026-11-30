@@ -52,6 +52,7 @@ import com.dessalines.habitmaker.db.utils.HabitFrequency
 import com.dessalines.habitmaker.db.utils.epochMillisToLocalDate
 import com.dessalines.habitmaker.ui.components.common.AreYouSureDialog
 import com.dessalines.habitmaker.ui.components.common.BackButton
+import com.dessalines.habitmaker.ui.components.common.EXTRA_SMALL_PADDING
 import com.dessalines.habitmaker.ui.components.common.HabitChipsFlowRow
 import com.dessalines.habitmaker.ui.components.common.HabitInfoChip
 import com.dessalines.habitmaker.ui.components.common.LARGE_PADDING
@@ -190,8 +191,9 @@ fun HabitDetailPane(
                 }
                 item {
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(SMALL_PADDING),
-                        modifier = Modifier.padding(horizontal = LARGE_PADDING),
+                        horizontalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
+                        verticalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
+                        modifier = Modifier.padding(horizontal = LARGE_PADDING, vertical = EXTRA_SMALL_PADDING),
                     ) {
                         HabitTypeInfo(habit)
                         habitChecks.firstOrNull()?.let { HabitStartedInfo(it) }
