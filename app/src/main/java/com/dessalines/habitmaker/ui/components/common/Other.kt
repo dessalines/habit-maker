@@ -1,23 +1,31 @@
 package com.dessalines.habitmaker.ui.components.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Score
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Score
+import androidx.compose.material.icons.outlined.SportsScore
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,7 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.dessalines.habitmaker.R
 import com.dessalines.habitmaker.db.AppSettings
 import com.dessalines.habitmaker.db.Habit
@@ -44,7 +54,7 @@ fun SectionTitle(
     modifier: Modifier = Modifier,
 ) = Text(
     text = title,
-    style = MaterialTheme.typography.titleSmall,
+    style = MaterialTheme.typography.labelMedium,
     modifier = modifier,
 )
 
@@ -64,6 +74,7 @@ fun SectionProgress(
 
     Box(
         contentAlignment = Alignment.Center,
+        modifier = Modifier.size(32.dp),
     ) {
         CircularProgressIndicator(
             progress = { progress },
@@ -71,6 +82,7 @@ fun SectionProgress(
         )
         Text(
             text = completed.toString(),
+            style = MaterialTheme.typography.labelMedium,
             color = textColor,
         )
     }
@@ -86,6 +98,46 @@ fun Modifier.textFieldBorder(): Modifier =
         )
 
 @Composable
+fun InfoPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    borderColor: Color? = MaterialTheme.colorScheme.outlineVariant,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape, // Creates fully rounded pill ends
+        color = containerColor,
+        contentColor = contentColor,
+        border = borderColor?.let { BorderStroke(1.dp, it) },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = contentColor,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 fun HabitInfoChip(
     text: String,
     icon: ImageVector?,
@@ -99,32 +151,23 @@ fun HabitInfoChip(
             HabitStatus.Platinum -> Pair(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
         }
 
-    AssistChip(
-        colors = AssistChipDefaults.assistChipColors().copy(containerColor = containerColor, labelColor = labelColor),
-//        onClick = { openLink(USER_GUIDE_URL, ctx) },
-        onClick = {},
-        label = { Text(text) },
-        leadingIcon = {
-            icon?.let {
-                Icon(
-                    imageVector = it,
-                    modifier = Modifier.size(AssistChipDefaults.IconSize),
-                    contentDescription = null,
-                )
-            }
-        },
+    InfoPill(
+        icon = icon,
+        text = text,
+        containerColor = containerColor,
+        contentColor = labelColor,
     )
 }
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 fun HabitChipsFlowRow(
     habit: Habit,
     settings: AppSettings?,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(SMALL_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
+        verticalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
         modifier = modifier,
     ) {
         if (habit.context?.isNotBlank() == true) {
@@ -258,7 +301,7 @@ fun HabitScoreInfoChip(
 
         HabitInfoChip(
             text = text,
-            icon = null,
+            icon = Icons.Outlined.SportsScore,
         )
     }
 }
@@ -321,19 +364,23 @@ fun HabitSortOrder.toResId() =
 @Composable
 @Preview
 fun HabitChipsFlowRowPreview() {
-    HabitChipsFlowRow(
-        habit = sampleHabit,
-        settings = null,
-    )
+    Surface {
+        HabitChipsFlowRow(
+            habit = sampleHabit,
+            settings = null,
+        )
+    }
 }
 
 @Composable
 @Preview
 fun HabitChipsFlowRowNoDescriptionsPreview() {
-    HabitChipsFlowRow(
-        habit = sampleHabit,
-        settings = sampleAppSettings.copy(hideChipDescriptions = 1),
-    )
+    Surface {
+        HabitChipsFlowRow(
+            habit = sampleHabit,
+            settings = sampleAppSettings.copy(hideChipDescriptions = 1),
+        )
+    }
 }
 
 @Composable

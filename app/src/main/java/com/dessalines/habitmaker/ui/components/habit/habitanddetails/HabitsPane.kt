@@ -54,6 +54,7 @@ import com.dessalines.habitmaker.db.utils.HabitGroupData
 import com.dessalines.habitmaker.db.utils.buildHabitsByFrequency
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.toBool
+import com.dessalines.habitmaker.ui.components.common.EXTRA_SMALL_PADDING
 import com.dessalines.habitmaker.ui.components.common.HabitChipsFlowRow
 import com.dessalines.habitmaker.ui.components.common.HabitDaysCompletedInfoChip
 import com.dessalines.habitmaker.ui.components.common.HabitPointsInfoChip
@@ -221,7 +222,8 @@ fun LazyListScope.habitFrequencySection(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = LARGE_PADDING),
+                        .padding(horizontal = LARGE_PADDING)
+                        .padding(top = SMALL_PADDING),
             ) {
                 SectionTitle(stringResource(data.frequency.toResId()))
                 if (data.completed > 0) {
@@ -257,7 +259,7 @@ fun LazyListScope.habitFrequencySection(
             }
         }
         item {
-            HorizontalDivider(modifier = Modifier.padding(vertical = MEDIUM_PADDING))
+            HorizontalDivider()
         }
     }
 }
@@ -291,6 +293,7 @@ fun HabitRow(
                     } else {
                         Color.Unspecified
                     },
+                modifier = Modifier.padding(bottom = EXTRA_SMALL_PADDING),
             )
         },
         supportingContent = {
@@ -335,9 +338,13 @@ fun HabitTotals(
         Modifier
             .padding(horizontal = LARGE_PADDING),
     ) {
-        SectionTitle(stringResource(R.string.totals))
+        SectionTitle(
+            title = stringResource(R.string.totals),
+            modifier = Modifier.padding(bottom = EXTRA_SMALL_PADDING),
+        )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(SMALL_PADDING),
+            horizontalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
+            verticalArrangement = Arrangement.spacedBy(EXTRA_SMALL_PADDING),
         ) {
             // Show the # completed today, with a status color
             HabitDaysCompletedInfoChip(
@@ -361,6 +368,6 @@ fun HabitTotals(
                 settings = settings,
             )
         }
-        HorizontalDivider(modifier = Modifier.padding(vertical = MEDIUM_PADDING))
+        HorizontalDivider(modifier = Modifier.padding(top = MEDIUM_PADDING))
     }
 }
