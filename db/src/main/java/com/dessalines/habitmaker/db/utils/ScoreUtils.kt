@@ -4,6 +4,7 @@ import com.dessalines.habitmaker.db.AppSettings
 import com.dessalines.habitmaker.db.Habit
 import java.time.Duration
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 data class Streak(
     val begin: LocalDate,
@@ -129,7 +130,7 @@ fun calculateUrgency(
         if (lastCompletedTime == 0L) {
             0
         } else {
-            lastCompletedTime.epochMillisToLocalDate().until(LocalDate.now()).days
+            lastCompletedTime.epochMillisToLocalDate().until(LocalDate.now(), ChronoUnit.DAYS)
         }
     val urgency = 100.times(missedDays).div(intervalDays)
 
@@ -138,7 +139,7 @@ fun calculateUrgency(
 //    println("$TAG interval days: $intervalDays")
 //    println("$TAG urgency: $urgency")
 
-    return urgency
+    return urgency.toInt()
 }
 
 fun isCompletedCurrentCycle(habit: Habit): Boolean {
