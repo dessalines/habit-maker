@@ -331,8 +331,11 @@ fun HabitUrgencyInfoChip(
             } else {
                 "$urgency%"
             }
+        // Urgency has special colors
+        val habitStatus = habitStatusFromCount(urgency.div(100))
         HabitInfoChip(
             text = text,
+            habitStatus = habitStatus,
             icon = Icons.Outlined.Bolt,
         )
     }
