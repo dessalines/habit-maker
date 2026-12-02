@@ -107,3 +107,19 @@ val MIGRATION_7_8 =
             )
         }
     }
+
+/**
+ * Adds an urgency percentage (100*days missed / repeat interval).
+ */
+val MIGRATION_8_9 =
+    object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE Habit ADD COLUMN urgency INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_Habit_urgency` ON Habit (urgency)")
+            db.execSQL(
+                "ALTER TABLE AppSettings ADD COLUMN hide_urgency_on_home INTEGER NOT NULL DEFAULT 0",
+            )
+        }
+    }

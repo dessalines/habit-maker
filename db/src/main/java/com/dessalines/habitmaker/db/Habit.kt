@@ -24,6 +24,7 @@ import kotlinx.serialization.Serializable
         Index(value = ["completed"]),
         Index(value = ["last_streak_time"]),
         Index(value = ["last_completed_time"]),
+        Index(value = ["urgency"]),
     ],
 )
 @Keep
@@ -90,6 +91,11 @@ data class Habit(
         defaultValue = "0",
     )
     val lastCompletedTime: Long,
+    @ColumnInfo(
+        name = "urgency",
+        defaultValue = "0",
+    )
+    val urgency: Int,
 )
 
 @Entity
@@ -204,6 +210,11 @@ data class HabitUpdateStats(
         defaultValue = "0",
     )
     val lastCompletedTime: Long,
+    @ColumnInfo(
+        name = "urgency",
+        defaultValue = "0",
+    )
+    val urgency: Int,
 )
 
 private const val BY_ID_QUERY = "SELECT * FROM Habit where id = :id"
@@ -278,6 +289,7 @@ val sampleHabit =
         archived = 0,
         points = 1377,
         score = 0,
+        urgency = 48,
         streak = 7,
         completed = 0,
         lastStreakTime = 0L,
@@ -295,6 +307,7 @@ val sampleHabit2 =
         archived = 0,
         points = 0,
         score = 0,
+        urgency = 32,
         streak = 0,
         completed = 0,
         lastStreakTime = 0L,

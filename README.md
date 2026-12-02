@@ -50,6 +50,7 @@ Have you found it difficult to build new habits? Habit-Maker uses rewards and en
 Habit-Maker game-ifies making habits by giving you rewards each time you check a habit. It shows the following progress metrics:
 
 - Streaks - The # of days you've completed your habit in a row.
+- Urgency = The % of days you've missed, divided by the repeat days. Higher means more urgent.
 - Points - points for checking habits, with multipliers for continuing your streak.
 - % progress to your [66-day-ingrained habit](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit).
 

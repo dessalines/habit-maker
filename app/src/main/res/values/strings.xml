@@ -118,4 +118,7 @@
     <string name="first_day_of_week">First day of week</string>
     <string name="totals">Totals</string>
     <string name="hide_totals">Hide totals</string>
+    <string name="hide_urgency_on_home">Hide urgency on home</string>
+    <string name="Urgency">Urgency</string>
+    <string name="x_percent_urgent">%1$s%% urgent</string>
 </resources>

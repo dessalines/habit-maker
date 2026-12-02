@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,7 +38,6 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -50,22 +47,19 @@ import com.dessalines.habitmaker.R
 import com.dessalines.habitmaker.db.AppSettings
 import com.dessalines.habitmaker.db.Habit
 import com.dessalines.habitmaker.db.sampleHabit
-import com.dessalines.habitmaker.db.utils.HabitGroupData
-import com.dessalines.habitmaker.db.utils.buildHabitsByFrequency
+import com.dessalines.habitmaker.db.utils.filterAndSortHabits
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.toBool
 import com.dessalines.habitmaker.ui.components.common.EXTRA_SMALL_PADDING
 import com.dessalines.habitmaker.ui.components.common.HabitChipsFlowRow
 import com.dessalines.habitmaker.ui.components.common.HabitDaysCompletedInfoChip
 import com.dessalines.habitmaker.ui.components.common.HabitPointsInfoChip
+import com.dessalines.habitmaker.ui.components.common.HabitUrgencyInfoChip
 import com.dessalines.habitmaker.ui.components.common.LARGE_PADDING
 import com.dessalines.habitmaker.ui.components.common.MEDIUM_PADDING
-import com.dessalines.habitmaker.ui.components.common.SMALL_PADDING
-import com.dessalines.habitmaker.ui.components.common.SectionProgress
 import com.dessalines.habitmaker.ui.components.common.SectionTitle
 import com.dessalines.habitmaker.ui.components.common.TasksDaysOrToday
 import com.dessalines.habitmaker.ui.components.common.ToolTip
-import com.dessalines.habitmaker.ui.components.common.toResId
 import com.dessalines.habitmaker.utils.SelectionVisibilityState
 import kotlin.collections.orEmpty
 
@@ -86,9 +80,6 @@ fun HabitsPane(
 ) {
     val tooltipPosition = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above)
     val title = stringResource(R.string.habits)
-
-    // Group them by frequency
-    val habitsByFrequency = buildHabitsByFrequency(habits.orEmpty(), settings)
 
     val hideCompleted = (settings?.hideCompleted ?: 0).toBool()
     val hideTotals = (settings?.hideTotals ?: 0).toBool()
@@ -162,15 +153,13 @@ fun HabitsPane(
                         HabitTotals(habits, settings)
                     }
                 }
-                habitsByFrequency.forEach {
-                    habitFrequencySection(
-                        data = it,
-                        settings,
-                        selectionState,
-                        onHabitClick,
-                        onHabitCheck,
-                    )
-                }
+                habitsSection(
+                    habits,
+                    settings,
+                    selectionState,
+                    onHabitClick,
+                    onHabitCheck,
+                )
                 // Only show the empties if they're loaded from the DB
                 habits?.let { habits ->
                     if (habits.isEmpty()) {
@@ -207,32 +196,19 @@ fun HabitsPane(
     )
 }
 
-fun LazyListScope.habitFrequencySection(
-    data: HabitGroupData,
+fun LazyListScope.habitsSection(
+    habits: List<Habit>?,
     settings: AppSettings?,
     selectionState: SelectionVisibilityState<Int>,
     onHabitClick: (Int) -> Unit,
     onHabitCheck: (Int) -> Unit,
 ) {
-    if (data.filteredList.isNotEmpty()) {
-        item {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = LARGE_PADDING)
-                        .padding(top = SMALL_PADDING),
-            ) {
-                SectionTitle(stringResource(data.frequency.toResId()))
-                if (data.completed > 0) {
-                    SectionProgress(data.completed, data.total)
-                }
-            }
-        }
+    // Don't count archived in the total for progress
+    val filteredHabits = filterAndSortHabits(habits.orEmpty(), settings)
+
+    if (filteredHabits.isNotEmpty()) {
         itemsIndexed(
-            items = data.filteredList,
+            items = filteredHabits,
             key = { _, item -> item.id },
         ) { index, habit ->
             val selected =
@@ -253,7 +229,7 @@ fun LazyListScope.habitFrequencySection(
                 )
 
                 // Don't show horizontal divider for last one
-                if (index.plus(1) != data.filteredList.size) {
+                if (index.plus(1) != filteredHabits.size) {
                     HorizontalDivider()
                 }
             }
@@ -284,7 +260,7 @@ fun HabitRow(
         }
 
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = habit.name,
                 color =
@@ -359,6 +335,12 @@ fun HabitTotals(
             HabitDaysCompletedInfoChip(
                 completed = habits.orEmpty().sumOf { it.completed },
                 taskType = TasksDaysOrToday.Tasks,
+                settings = settings,
+            )
+
+            // Show the total urgency
+            HabitUrgencyInfoChip(
+                urgency = habits.orEmpty().sumOf { it.urgency },
                 settings = settings,
             )
 

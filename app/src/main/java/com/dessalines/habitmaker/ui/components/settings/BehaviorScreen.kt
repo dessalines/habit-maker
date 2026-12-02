@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.DataThresholding
 import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material.icons.outlined.Today
@@ -69,6 +70,7 @@ fun BehaviorScreen(
     var hidePointsOnHomeState = (settings?.hidePointsOnHome ?: 0).toBool()
     var hideScoreOnHomeState = (settings?.hideScoreOnHome ?: 0).toBool()
     var hideStreakOnHomeState = (settings?.hideStreakOnHome ?: 0).toBool()
+    var hideUrgencyOnHomeState = (settings?.hideUrgencyOnHome ?: 0).toBool()
     var hideDaysCompletedOnHomeState = (settings?.hideDaysCompletedOnHome ?: 0).toBool()
     var hideChipDescriptions = (settings?.hideChipDescriptions ?: 0).toBool()
 
@@ -92,6 +94,7 @@ fun BehaviorScreen(
                 hideScoreOnHome = hideScoreOnHomeState.toInt(),
                 hideStreakOnHome = hideStreakOnHomeState.toInt(),
                 hideDaysCompletedOnHome = hideDaysCompletedOnHomeState.toInt(),
+                hideUrgencyOnHome = hideUrgencyOnHomeState.toInt(),
                 hideChipDescriptions = hideChipDescriptions.toInt(),
                 firstDayOfWeek = firstDayOfWeek,
             ),
@@ -277,6 +280,23 @@ fun BehaviorScreen(
                         },
                         title = {
                             Text(stringResource(R.string.hide_streak_on_home))
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Visibility,
+                                contentDescription = null,
+                            )
+                        },
+                    )
+
+                    SwitchPreference(
+                        value = hideUrgencyOnHomeState,
+                        onValueChange = {
+                            hideUrgencyOnHomeState = it
+                            updateSettings()
+                        },
+                        title = {
+                            Text(stringResource(R.string.hide_urgency_on_home))
                         },
                         icon = {
                             Icon(

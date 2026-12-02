@@ -194,6 +194,7 @@ fun syncDBtoOtherDevices(
                         completed = habit.completed,
                         lastStreakTime = habit.lastStreakTime,
                         lastCompletedTime = habit.lastCompletedTime,
+                        urgency = habit.urgency,
                     )
                 Pair(habitInsert, statsUpdate)
             }

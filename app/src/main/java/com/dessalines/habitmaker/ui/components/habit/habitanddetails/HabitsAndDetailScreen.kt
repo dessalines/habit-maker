@@ -42,6 +42,7 @@ import com.dessalines.habitmaker.db.utils.HabitFrequency
 import com.dessalines.habitmaker.db.utils.calculatePoints
 import com.dessalines.habitmaker.db.utils.calculateScore
 import com.dessalines.habitmaker.db.utils.calculateStreaks
+import com.dessalines.habitmaker.db.utils.calculateUrgency
 import com.dessalines.habitmaker.db.utils.epochMillisToLocalDate
 import com.dessalines.habitmaker.db.utils.isCompletedToday
 import com.dessalines.habitmaker.db.utils.nthTriangle
@@ -377,12 +378,14 @@ fun updateStatsForHabit(
     // The last completed time is used to see which habits have been checked today.
     val lastCompletedTime = checks.lastOrNull()?.checkTime ?: 0
     val todayStreak = todayStreak(frequency, habit.timesPerFrequency, streaks.lastOrNull())
+    val urgency = calculateUrgency(lastCompletedTime, frequency, habit.timesPerFrequency)
 
     val statsUpdate =
         HabitUpdateStats(
             id = habit.id,
             points = points.toInt(),
             score = score,
+            urgency = urgency,
             streak = todayStreak.toInt(),
             lastStreakTime = lastStreakTime,
             lastCompletedTime = lastCompletedTime,

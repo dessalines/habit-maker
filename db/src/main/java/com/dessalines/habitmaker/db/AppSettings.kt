@@ -97,6 +97,11 @@ data class AppSettings(
         defaultValue = "0",
     )
     val hideTotals: Int,
+    @ColumnInfo(
+        name = "hide_urgency_on_home",
+        defaultValue = "0",
+    )
+    val hideUrgencyOnHome: Int,
 )
 
 data class SettingsUpdateHideCompleted(
@@ -184,6 +189,11 @@ data class SettingsUpdateBehavior(
         defaultValue = "0",
     )
     val hideTotals: Int,
+    @ColumnInfo(
+        name = "hide_urgency_on_home",
+        defaultValue = "0",
+    )
+    val hideUrgencyOnHome: Int,
 )
 
 data class SettingsUpdateWearable(
@@ -223,6 +233,11 @@ data class SettingsUpdateWearable(
         defaultValue = "0",
     )
     val hideStreakOnHome: Int,
+    @ColumnInfo(
+        name = "hide_urgency_on_home",
+        defaultValue = "0",
+    )
+    val hideUrgencyOnHome: Int,
 )
 
 @Dao
@@ -313,5 +328,6 @@ val sampleAppSettings =
         hideStreakOnHome = 0,
         hideChipDescriptions = 0,
         hideDaysCompletedOnHome = 0,
+        hideUrgencyOnHome = 0,
         firstDayOfWeek = DayOfWeek.SUNDAY,
     )

@@ -38,6 +38,7 @@ fun SettingsScreen(appSettingsViewModel: AppSettingsViewModel) {
     var hidePointsOnHomeState = (settings?.hidePointsOnHome ?: 0).toBool()
     var hideScoreOnHomeState = (settings?.hideScoreOnHome ?: 0).toBool()
     var hideStreakOnHomeState = (settings?.hideStreakOnHome ?: 0).toBool()
+    var hideUrgencyOnHomeState = (settings?.hideUrgencyOnHome ?: 0).toBool()
 
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -53,6 +54,7 @@ fun SettingsScreen(appSettingsViewModel: AppSettingsViewModel) {
                 hidePointsOnHome = hidePointsOnHomeState.toInt(),
                 hideScoreOnHome = hideScoreOnHomeState.toInt(),
                 hideStreakOnHome = hideStreakOnHomeState.toInt(),
+                hideUrgencyOnHome = hideUrgencyOnHomeState.toInt(),
             ),
         )
 
@@ -171,6 +173,29 @@ fun SettingsScreen(appSettingsViewModel: AppSettingsViewModel) {
                     checked = hideStreakOnHomeState,
                     onCheckedChange = {
                         hideStreakOnHomeState = it
+                        updateSettings()
+                    },
+                    enabled = true,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding),
+                    transformation = SurfaceTransformation(transformationSpec),
+                )
+            }
+            item {
+                SwitchButton(
+                    label = {
+                        Text(
+                            stringResource(R.string.hide_urgency),
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    checked = hideUrgencyOnHomeState,
+                    onCheckedChange = {
+                        hideUrgencyOnHomeState = it
                         updateSettings()
                     },
                     enabled = true,

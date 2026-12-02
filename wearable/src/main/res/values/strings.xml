@@ -25,4 +25,5 @@
     <string name="hide_points">Hide points</string>
     <string name="hide_score">Hide score</string>
     <string name="hide_streak">Hide streak</string>
+    <string name="hide_urgency">Hide urgency</string>
 </resources>

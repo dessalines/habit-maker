@@ -88,6 +88,7 @@ fun updateStatsForHabit(
             lastStreakTime = lastStreakTime,
             lastCompletedTime = lastCompletedTime,
             completed = checks.size,
+            urgency = habit.urgency,
         )
     habitViewModel.updateStats(statsUpdate)
 
