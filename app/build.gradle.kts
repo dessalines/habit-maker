@@ -18,8 +18,8 @@ android {
         applicationId = "com.dessalines.habitmaker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5801
-        versionName = "0.0.58"
+        versionCode = 5901
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

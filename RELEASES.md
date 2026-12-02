@@ -1,3 +1,12 @@
+## What's Changed in 1.0.0
+
+- Adding urgency percentage. by @dessalines in [#614](https://github.com/dessalines/habit-maker/pull/614)
+- Rolling calculations by @dessalines in [#613](https://github.com/dessalines/habit-maker/pull/613)
+- Making display more compact. by @dessalines in [#612](https://github.com/dessalines/habit-maker/pull/612)
+- Remove freedroidwarn by @dessalines in [#580](https://github.com/dessalines/habit-maker/pull/580)
+
+**Full Changelog**: https://github.com/dessalines/habit-maker/compare/0.0.58...1.0.0
+
 ## What's Changed in 0.0.58
 
 - Fixing daily streaks breaking. by @dessalines in [#576](https://github.com/dessalines/habit-maker/pull/576)
