@@ -46,7 +46,7 @@ fun HabitFrequency.toDays() =
         HabitFrequency.Yearly -> 365
     }
 
-fun HabitFrequency.intervalDays(timesPerFrequency: Int) = Math.ceil(this.toDays().toDouble() / timesPerFrequency).toInt()
+fun HabitFrequency.intervalDays(timesPerFrequency: Int) = this.toDays().toDouble().div(timesPerFrequency)
 
 @Serializable
 data class BulkInsert(
