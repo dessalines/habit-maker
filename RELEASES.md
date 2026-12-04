@@ -1,3 +1,9 @@
+## What's Changed in 1.0.1
+
+- More accurate urgency calculation by @dessalines in [#615](https://github.com/dessalines/habit-maker/pull/615)
+
+**Full Changelog**: https://github.com/dessalines/habit-maker/compare/1.0.0...1.0.1
+
 ## What's Changed in 1.0.0
 
 - Adding urgency percentage. by @dessalines in [#614](https://github.com/dessalines/habit-maker/pull/614)
