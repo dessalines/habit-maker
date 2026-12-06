@@ -140,7 +140,7 @@ fun HabitInfoChip(
     icon: ImageVector?,
     habitStatus: HabitStatus = HabitStatus.Normal,
 ) {
-    val (containerColor, labelColor) =
+    val [containerColor, labelColor] =
         when (habitStatus) {
             HabitStatus.Normal -> Pair(Color.Transparent, AssistChipDefaults.assistChipColors().labelColor)
             HabitStatus.Silver -> Pair(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
@@ -250,7 +250,7 @@ fun HabitDaysCompletedInfoChip(
             HabitStatus.Normal
         }
 
-    val (countString, icon) =
+    val [countString, icon] =
         when (taskType) {
             TasksDaysOrToday.Tasks -> {
                 Pair(R.string.x_tasks_completed, Icons.Default.Check)
