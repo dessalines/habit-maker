@@ -1,3 +1,9 @@
+## What's Changed in 1.0.2
+
+- Adding better colors for urgency info chip. by @dessalines in [#625](https://github.com/dessalines/habit-maker/pull/625)
+
+**Full Changelog**: https://github.com/dessalines/habit-maker/compare/1.0.1...1.0.2
+
 ## What's Changed in 1.0.1
 
 - More accurate urgency calculation by @dessalines in [#615](https://github.com/dessalines/habit-maker/pull/615)

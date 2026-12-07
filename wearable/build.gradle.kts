@@ -19,8 +19,8 @@ android {
 
         minSdk = 30
         targetSdk = 37
-        versionCode = 6002
-        versionName = "1.0.1"
+        versionCode = 6102
+        versionName = "1.0.2"
 
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
     }
