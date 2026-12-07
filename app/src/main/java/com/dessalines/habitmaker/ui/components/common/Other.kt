@@ -316,6 +316,14 @@ fun habitStatusFromCount(count: Int) =
         else -> HabitStatus.Normal
     }
 
+fun habitStatusFromUrgency(urgency: Int) =
+    when (urgency) {
+        in 0..99 -> HabitStatus.Normal
+        in 100..300 -> HabitStatus.Silver
+        in 301..600 -> HabitStatus.Gold
+        else -> HabitStatus.Platinum
+    }
+
 @Composable
 fun HabitUrgencyInfoChip(
     urgency: Int,
@@ -331,8 +339,7 @@ fun HabitUrgencyInfoChip(
             } else {
                 "$urgency%"
             }
-        // Urgency has special colors
-        val habitStatus = habitStatusFromCount(urgency.div(100))
+        val habitStatus = habitStatusFromUrgency(urgency)
         HabitInfoChip(
             text = text,
             habitStatus = habitStatus,
