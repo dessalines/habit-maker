@@ -147,7 +147,7 @@ dependencies {
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
 
     // Activities
-    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.activity:activity-ktx:1.13.0")
 
     // LiveData
